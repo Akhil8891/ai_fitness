@@ -1,0 +1,48 @@
+name: ai_fitness
+description: A new Flutter project for AI Fitness tracking.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+# --- DEPENDENCIES (Root Level - No Indentation) ---
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Icons
+  cupertino_icons: ^1.0.6
+
+  # Firebase
+  firebase_core: ^2.27.0
+  firebase_auth: ^4.17.4
+  cloud_firestore: ^4.15.4
+
+  # Camera
+  camera: ^0.10.5+9
+
+  # AI / ML Kit
+  google_mlkit_pose_detection: ^0.11.0
+  
+  # Video Player (Required for your Live Wallpaper)
+  video_player: ^2.8.2
+
+# --- DEV DEPENDENCIES (Root Level - No Indentation) ---
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+# --- FLUTTER SETTINGS (Root Level - No Indentation) ---
+flutter:
+  uses-material-design: true
+
+  # Assets section
+  assets:
+    # Make sure the folder "assets" exists in your project root
+    # and the file "tutorial.mp4" is inside it.
+    - assets/tutorial.mp4
+    - assets/motivation.mp4
+    - assets/hulk_gym.mp4

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "965285358924",
+    "project_id": "ai-fitness-akhil",
+    "storage_bucket": "ai-fitness-akhil.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:965285358924:android:ec0af3ca482ad6774133e9",
+        "android_client_info": {
+          "package_name": "com.example.ai_fitness"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNL73svusr5KCpk2JkziQ7i5RxkOTvyo4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
