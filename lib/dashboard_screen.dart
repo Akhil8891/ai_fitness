@@ -29,8 +29,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
-      
-      // --- Top App Bar ---
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -49,17 +47,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text(
                   user?.displayName ?? "Fitness User",
                   style: const TextStyle(
-                    color: Colors.black, 
-                    fontSize: 16, 
-                    fontWeight: FontWeight.bold
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   "Let's crush your goals.",
-                  style: TextStyle(
-                    color: Colors.grey[600], 
-                    fontSize: 12
-                  ),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
               ],
             ),
@@ -72,57 +67,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-
-      // --- Main Scrollable Body ---
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Daily Stats Row
             const Text(
               "Today's Activity",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            Row(
+            const Row(
               children: [
-                _buildStatCard("Calories", "840", "kcal", Icons.local_fire_department, Colors.orange),
-                const SizedBox(width: 12),
-                _buildStatCard("Steps", "5,200", "", Icons.directions_walk, Colors.blue),
-                const SizedBox(width: 12),
-                _buildStatCard("Time", "45", "min", Icons.timer, Colors.purple),
+                Expanded(
+                  child: _StatCard(
+                    label: "Steps",
+                    value: "6,540",
+                    unit: "/ 10k",
+                    icon: Icons.directions_walk,
+                    color: Color(0xFFF72585),
+                  ),
+                ),
+                SizedBox(width: 15),
+                Expanded(
+                  child: _StatCard(
+                    label: "Calories",
+                    value: "450",
+                    unit: "kcal",
+                    icon: Icons.local_fire_department_rounded,
+                    color: Color(0xFFFF9F1C),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 30),
-
-            // 2. AI Features Section
+            const SizedBox(height: 25),
             const Text(
               "AI Tools",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            
-            // AI Workout Card
-            _buildActionCard(
-              context,
+            _DashboardCard(
               title: "AI Pose Coach",
               subtitle: "Start a workout with camera correction",
               icon: Icons.camera_alt,
               color: Colors.blueAccent,
               onTap: () {
-                // Navigate to Camera Screen
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const PoseDetectorScreen()),
+                  MaterialPageRoute(builder: (_) => const PoseDetectorScreen()),
                 );
               },
             ),
-            const SizedBox(height: 16),
-            
-            // AI Nutrition Card (Placeholder for now)
-            _buildActionCard(
-              context,
+            const SizedBox(height: 12),
+            _DashboardCard(
               title: "Nutrition Scanner",
               subtitle: "Snap a pic of food to count calories",
               icon: Icons.restaurant_menu,
@@ -133,9 +130,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 );
               },
             ),
-            const SizedBox(height: 30),
-
-            // 3. Recent Activity List
+            const SizedBox(height: 25),
             const Text(
               "Recent History",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -160,8 +155,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       ),
-
-      // --- Bottom Navigation Bar ---
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -181,43 +174,89 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // Helper Widget for Stats
-  Widget _buildStatCard(String label, String value, String unit, IconData icon, Color color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+
+  Widget _buildHistoryTile(String title, String subtitle, IconData icon) {
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: Colors.grey[100],
+          borderRadius: BorderRadius.circular(8),
         ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(height: 10),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              "$unit $label",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-            ),
-          ],
-        ),
+        child: Icon(icon, color: Colors.black54),
+      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final String unit;
+  final IconData icon;
+  final Color color;
+
+  const _StatCard({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 28),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          Text(
+            "$unit $label",
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          ),
+        ],
       ),
     );
   }
+}
 
-  // Helper Widget for Big AI Action Cards
-  Widget _buildActionCard(BuildContext context, {required String title, required String subtitle, required IconData icon, required Color color, required VoidCallback onTap}) {
+class _DashboardCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _DashboardCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -258,23 +297,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  // Helper Widget for History List
-  Widget _buildHistoryTile(String title, String subtitle, IconData icon) {
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: Colors.black54),
-      ),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
     );
   }
 }

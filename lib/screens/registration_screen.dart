@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:video_player/video_player.dart';
 import 'dashboard_screen.dart';
 
 class RegistrationScreen extends StatefulWidget {
@@ -10,160 +11,209 @@ class RegistrationScreen extends StatefulWidget {
 }
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
+  final _formKey = GlobalKey<FormState>();
+  
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _isLoading = false;
+  late VideoPlayerController _videoController;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeVideo();
+  }
+
+  void _initializeVideo() async {
+    _videoController = VideoPlayerController.asset('assets/goku.mp4');
+    await _videoController.initialize();
+    _videoController.setVolume(0.0);
+    _videoController.setLooping(true);
+    _videoController.play();
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _videoController.dispose();
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
 
   Future<void> _handleRegister() async {
-    // Basic Validation
-    if (_passwordController.text != _confirmPasswordController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Passwords do not match!")),
-      );
-      return;
-    }
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isLoading = true);
 
-    setState(() => _isLoading = true);
+      try {
+        // 1. Create User in Firebase
+        UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
+        );
 
-    try {
-      // 1. Create User in Firebase (Uncomment to use real Firebase)
-      // await FirebaseAuth.instance.createUserWithEmailAndPassword(
-      //   email: _emailController.text.trim(),
-      //   password: _passwordController.text.trim(),
-      // );
-      
-      // --- DEMO MODE ---
-      await Future.delayed(const Duration(seconds: 2));
+        // 2. SAVE THE NAME (This is the new part!)
+        // We update the Firebase Profile with the name entered in the text field.
+        if (userCredential.user != null) {
+          await userCredential.user!.updateDisplayName(_nameController.text.trim());
+          await userCredential.user!.reload(); // Refresh user data to ensure name is saved locally
+        }
 
-      if (!mounted) return;
+        if (!mounted) return;
 
-      // 2. Go to Dashboard
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const DashboardScreen()),
-        (route) => false, // Remove all previous routes so user can't go back to auth
-      );
+        // 3. Go to Dashboard
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const DashboardScreen()),
+          (route) => false,
+        );
 
-    } on FirebaseAuthException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? "Error")));
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Registration failed.")));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      } on FirebaseAuthException catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(backgroundColor: Colors.red, content: Text(e.message ?? "Registration Error")),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(backgroundColor: Colors.red, content: Text("Unknown Error")),
+        );
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1A1A2E), Color(0xFF16213E), Color(0xFF000000)],
-          ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Back Button
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-                const SizedBox(height: 10),
-
-                const Text(
-                  "Create Account",
-                  style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
-                ),
-                const Text(
-                  "Join the AI Fitness revolution",
-                  style: TextStyle(color: Colors.white54, fontSize: 14),
-                ),
-                const SizedBox(height: 40),
-
-                // Name
-                _ModernTextField(controller: _nameController, hintText: "Full Name", icon: Icons.person_outline, obscureText: false),
-                const SizedBox(height: 15),
-
-                // Email
-                _ModernTextField(controller: _emailController, hintText: "Email Address", icon: Icons.email_outlined, obscureText: false),
-                const SizedBox(height: 15),
-
-                // Password
-                _ModernTextField(controller: _passwordController, hintText: "Password", icon: Icons.lock_outline, obscureText: true),
-                const SizedBox(height: 15),
-
-                // Confirm Password (FIXED ICON HERE)
-                _ModernTextField(
-                  controller: _confirmPasswordController, 
-                  hintText: "Confirm Password", 
-                  icon: Icons.verified_user_outlined, // Changed from lock_check to verified_user_outlined
-                  obscureText: true
-                ),
-                const SizedBox(height: 40),
-
-                // Register Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _handleRegister,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFF72585), // Pink/Magenta for Registration
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                      elevation: 5,
+      body: Stack(
+        children: [
+          // Video Background
+          _videoController.value.isInitialized
+              ? SizedBox.expand(
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: _videoController.value.size.width,
+                      height: _videoController.value.size.height,
+                      child: VideoPlayer(_videoController),
                     ),
-                    child: _isLoading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text("SIGN UP", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                  ),
+                )
+              : Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF1A1A2E), Color(0xFF16213E), Color(0xFF000000)],
+                    ),
                   ),
                 ),
 
-                const SizedBox(height: 20),
-                Row(
+          // Dark Overlay for better readability
+          Container(
+            color: Colors.black.withValues(alpha: 0.3),
+          ),
+
+          // Content
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: Form(
+                key: _formKey,
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text("Already have an account? ", style: TextStyle(color: Colors.white54)),
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: const Text("Login", style: TextStyle(color: Color(0xFFF72585), fontWeight: FontWeight.bold)),
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    const Text("Create Account", style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 40),
+
+                    _ModernTextField(
+                      controller: _nameController, 
+                      hintText: "Full Name", 
+                      icon: Icons.person_outline, 
+                      obscureText: false,
+                      validator: (value) => (value == null || value.isEmpty) ? "Name required" : null,
+                    ),
+                    const SizedBox(height: 15),
+
+                    _ModernTextField(
+                      controller: _emailController, 
+                      hintText: "Email Address", 
+                      icon: Icons.email_outlined, 
+                      obscureText: false,
+                      validator: (value) => (value == null || !value.contains('@')) ? "Invalid Email" : null,
+                    ),
+                    const SizedBox(height: 15),
+
+                    _ModernTextField(
+                      controller: _passwordController, 
+                      hintText: "Password", 
+                      icon: Icons.lock_outline, 
+                      obscureText: true,
+                      validator: (value) => (value == null || value.length < 6) ? "Min 6 chars" : null,
+                    ),
+                    const SizedBox(height: 15),
+
+                    _ModernTextField(
+                      controller: _confirmPasswordController, 
+                      hintText: "Confirm Password", 
+                      icon: Icons.verified_user_outlined, 
+                      obscureText: true,
+                      validator: (value) => (value != _passwordController.text) ? "Passwords mismatch" : null,
+                    ),
+                    const SizedBox(height: 40),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 55,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _handleRegister,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF72585),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                        ),
+                        child: _isLoading
+                            ? const CircularProgressIndicator(color: Colors.white)
+                            : const Text("SIGN UP", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-// Reusing the same text field style
 class _ModernTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
   final IconData icon;
   final bool obscureText;
+  final String? Function(String?)? validator;
 
   const _ModernTextField({
     required this.controller,
     required this.hintText,
     required this.icon,
     required this.obscureText,
+    this.validator,
   });
 
   @override
@@ -174,15 +224,17 @@ class _ModernTextField extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
         border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
-      child: TextField(
+      child: TextFormField(
         controller: controller,
         obscureText: obscureText,
         style: const TextStyle(color: Colors.white),
+        validator: validator,
         decoration: InputDecoration(
           prefixIcon: Icon(icon, color: Colors.white54),
           hintText: hintText,
           hintStyle: const TextStyle(color: Colors.white30),
           border: InputBorder.none,
+          errorStyle: const TextStyle(color: Colors.redAccent),
           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
         ),
       ),

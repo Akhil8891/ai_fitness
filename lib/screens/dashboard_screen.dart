@@ -1,55 +1,68 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart'; 
 import 'ai_workout_screen.dart';
 import 'video_screen.dart';
+import 'goal_setting_screen.dart';
+import 'settings_screen.dart';
+import 'food_scanner_screen.dart'; // Links to Food Scanner
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Check compatibility for AI features
+    // Check if AI is supported (Mobile only)
     bool isAiSupported = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+    
+    // Get User Data
+    final User? user = FirebaseAuth.instance.currentUser;
+    final String displayName = user?.displayName ?? "Fitness Hero";
+    
+    // Get Current Date
+    final String dateString = DateFormat('EEEE, d MMMM').format(DateTime.now());
 
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF1A1A2E), // Deep Dark Blue
-              Color(0xFF16213E), // Dark Blue
-              Color(0xFF000000), // Black
+              Color(0xFF0F172A), // Slate Dark
+              Color(0xFF1E293B), // Slate Grey
+              Color(0xFF000000), // Pure Black
             ],
           ),
         ),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 20),
-                
-                // --- 1. Header Section ---
+                // --- 1. HEADER ---
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Column(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Today's Activity",
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 14,
+                          dateString.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 12,
+                            letterSpacing: 1.5,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                        const SizedBox(height: 5),
                         Text(
-                          "Fitness Hero",
-                          style: TextStyle(
+                          "Hello, $displayName",
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -57,112 +70,165 @@ class DashboardScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                      ),
-                      padding: const EdgeInsets.all(8),
-                      child: const Icon(Icons.person, color: Colors.white, size: 28),
+                    Stack(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.blueAccent, width: 2),
+                          ),
+                          child: const CircleAvatar(
+                            radius: 20,
+                            backgroundColor: Colors.white24,
+                            child: Icon(Icons.person, color: Colors.white),
+                          ),
+                        ),
+                        Positioned(
+                          right: 0, top: 0,
+                          child: Container(
+                            width: 12, height: 12,
+                            decoration: const BoxDecoration(color: Colors.greenAccent, shape: BoxShape.circle),
+                          ),
+                        ),
+                      ],
                     )
                   ],
                 ),
                 
-                const SizedBox(height: 25),
+                const SizedBox(height: 30),
 
-                // --- 2. NEW: Daily Stats Row (Steps & Calories) ---
-                const Row(
-                  children: [
-                    Expanded(
-                      child: _StatCard(
-                        label: "Steps",
-                        value: "6,540", // Dummy data (Replace with Pedometer package later)
-                        unit: "/ 10k",
-                        icon: Icons.directions_walk,
-                        color: Color(0xFFF72585), // Pink
-                      ),
-                    ),
-                    SizedBox(width: 15),
-                    Expanded(
-                      child: _StatCard(
-                        label: "Calories",
-                        value: "450",   // Dummy data
-                        unit: "kcal",
-                        icon: Icons.local_fire_department_rounded,
-                        color: Color(0xFFFF9F1C), // Orange
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 25),
-                const Text(
-                  "Start Training",
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 15),
-
-                // --- 3. Main Action Grid ---
-                Expanded(
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 15,
-                    mainAxisSpacing: 15,
-                    childAspectRatio: 0.9, // Adjusted ratio to fit screen better
+                // --- 2. HERO STAT (Calories Ring) ---
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  ),
+                  child: Row(
                     children: [
-                      // AI Workout
-                      _DashboardCard(
-                        title: "AI Camera\nWorkout",
-                        subtitle: "Pose Detection",
-                        icon: Icons.camera_alt_outlined,
-                        color1: const Color(0xFF4361EE),
-                        color2: const Color(0xFF3A0CA3),
-                        onTap: isAiSupported
-                            ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiWorkoutScreen()))
-                            : () => _showNotSupportedDialog(context),
+                      SizedBox(
+                        height: 100, width: 100,
+                        child: Stack(
+                          children: [
+                            const SizedBox(
+                              width: 100, height: 100,
+                              child: CircularProgressIndicator(
+                                value: 0.0, 
+                                strokeWidth: 10,
+                                backgroundColor: Colors.white10,
+                                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFF72585)),
+                                strokeCap: StrokeCap.round,
+                              ),
+                            ),
+                            Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.local_fire_department, color: Colors.white24, size: 24),
+                                  Text("0%", style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            )
+                          ],
+                        ),
                       ),
-
-                      // Tutorials
-                      _DashboardCard(
-                        title: "Video\nTutorials",
-                        subtitle: "Learn Form",
-                        icon: Icons.play_circle_outline,
-                        color1: const Color(0xFF7209B7),
-                        color2: const Color(0xFF560BAD),
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VideoScreen())),
-                      ),
-
-                      // Weekly Progress
-                      _DashboardCard(
-                        title: "Weekly\nProgress",
-                        subtitle: "View History",
-                        icon: Icons.bar_chart_rounded,
-                        color1: const Color(0xFF4CC9F0),
-                        color2: const Color(0xFF4895EF),
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("History module coming soon!")),
-                          );
-                        },
-                      ),
-
-                      // Settings
-                      _DashboardCard(
-                        title: "App\nSettings",
-                        subtitle: "Goals & Profile",
-                        icon: Icons.settings_outlined,
-                        color1: const Color(0xFF484848),
-                        color2: const Color(0xFF2B2B2B),
-                        onTap: () {
-                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("Settings coming soon!")),
-                          );
-                        },
+                      const SizedBox(width: 20),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("Calories Burned", style: TextStyle(color: Colors.white54, fontSize: 14)),
+                          SizedBox(height: 5),
+                          Text("0", style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
+                          Text("Goal: 800 kcal", style: TextStyle(color: Colors.white30, fontSize: 12)),
+                        ],
                       ),
                     ],
                   ),
                 ),
+
+                const SizedBox(height: 20),
+
+                // --- 3. SECONDARY STATS ---
+                const Row(
+                  children: [
+                    Expanded(child: _RealisticStatCard(title: "Steps", value: "0", unit: "", icon: Icons.directions_walk, color: Color(0xFF4361EE))),
+                    SizedBox(width: 12),
+                    Expanded(child: _RealisticStatCard(title: "Heart", value: "--", unit: "bpm", icon: Icons.favorite, color: Colors.redAccent)),
+                    SizedBox(width: 12),
+                    Expanded(child: _RealisticStatCard(title: "Water", value: "0", unit: "L", icon: Icons.water_drop, color: Colors.cyanAccent)),
+                  ],
+                ),
+
+                const SizedBox(height: 30),
+                const Text(
+                  "Quick Actions",
+                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 15),
+
+                // --- 4. ACTION LIST ---
+                
+                // AI Camera
+                _ActionListTile(
+                  title: "Start AI Workout",
+                  subtitle: "Pose Detection • Camera",
+                  icon: Icons.camera_alt_outlined,
+                  color: const Color(0xFF4CC9F0),
+                  onTap: isAiSupported
+                      ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiWorkoutScreen()))
+                      : () => _showNotSupportedDialog(context),
+                  isFeatured: true,
+                ),
+
+                const SizedBox(height: 15),
+
+                // Food Scanner (NEW)
+                _ActionListTile(
+                  title: "Scan Food",
+                  subtitle: "Calories & Macros",
+                  icon: Icons.qr_code_scanner,
+                  color: const Color(0xFFC5ACF9), // Lavender
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FoodScannerScreen())),
+                ),
+
+                const SizedBox(height: 15),
+
+                // Tutorials
+                _ActionListTile(
+                  title: "Video Tutorials",
+                  subtitle: "Learn Form • Library",
+                  icon: Icons.play_circle_outline,
+                  color: const Color(0xFF7209B7),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VideoScreen())),
+                ),
+
+                const SizedBox(height: 15),
+
+                // Set Goals
+                _ActionListTile(
+                  title: "Set Fitness Goals",
+                  subtitle: "BMI Calculator • Planner",
+                  icon: Icons.track_changes,
+                  color: const Color(0xFFF72585),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GoalSettingScreen())),
+                ),
+
+                const SizedBox(height: 15),
+
+                // Settings
+                _ActionListTile(
+                  title: "Settings",
+                  subtitle: "Profile • Notifications",
+                  icon: Icons.settings_outlined,
+                  color: Colors.grey,
+                  onTap: () {
+                     Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+                  },
+                ),
+                
+                const SizedBox(height: 20),
               ],
             ),
           ),
@@ -176,37 +242,21 @@ class DashboardScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.grey[900],
-        title: const Text("Not Supported", style: TextStyle(color: Colors.white)),
-        content: const Text(
-          "AI features require Android or iOS.",
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text("OK", style: TextStyle(color: Colors.blueAccent)),
-          )
-        ],
+        title: const Text("Mobile Only"),
+        content: const Text("AI features are optimized for Android & iOS.", style: TextStyle(color: Colors.white70)),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("OK"))],
       ),
     );
   }
 }
 
-// --- Widget 1: The Small Top Stats Card (Steps/Calories) ---
-class _StatCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final String unit;
+// --- STAT CARD ---
+class _RealisticStatCard extends StatelessWidget {
+  final String title, value, unit;
   final IconData icon;
   final Color color;
 
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.icon,
-    required this.color,
-  });
+  const _RealisticStatCard({required this.title, required this.value, required this.unit, required this.icon, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -214,38 +264,27 @@ class _StatCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: color, size: 24),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.2), shape: BoxShape.circle),
+            child: Icon(icon, color: color, size: 20),
           ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 15),
+          Text(title, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          const SizedBox(height: 5),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Text(
-                "$label $unit",
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 12,
-                ),
-              ),
+              Text(value, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(width: 2),
+              Text(unit, style: const TextStyle(color: Colors.white30, fontSize: 10)),
             ],
           ),
         ],
@@ -254,23 +293,15 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-// --- Widget 2: The Big Action Grid Card ---
-class _DashboardCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
+// --- LIST TILE ---
+class _ActionListTile extends StatelessWidget {
+  final String title, subtitle;
   final IconData icon;
-  final Color color1;
-  final Color color2;
+  final Color color;
   final VoidCallback onTap;
+  final bool isFeatured;
 
-  const _DashboardCard({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.color1,
-    required this.color2,
-    required this.onTap,
-  });
+  const _ActionListTile({required this.title, required this.subtitle, required this.icon, required this.color, required this.onTap, this.isFeatured = false});
 
   @override
   Widget build(BuildContext context) {
@@ -278,61 +309,33 @@ class _DashboardCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [color1, color2],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: color1.withValues(alpha: 0.4),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: isFeatured ? color.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(20),
+            border: isFeatured ? Border.all(color: color.withValues(alpha: 0.5)) : Border.all(color: Colors.transparent),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.all(8),
-                  child: Icon(icon, color: Colors.white, size: 24),
-                ),
-                Column(
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: isFeatured ? color : Colors.black26, borderRadius: BorderRadius.circular(12)),
+                child: Icon(icon, color: Colors.white, size: 24),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
-                    ),
+                    Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                   ],
                 ),
-              ],
-            ),
+              ),
+              const Icon(Icons.arrow_forward_ios, color: Colors.white30, size: 16),
+            ],
           ),
         ),
       ),
