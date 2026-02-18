@@ -1,0 +1,60 @@
+# API Keys Reference
+# This file documents all API keys and how to obtain them
+
+## 1. OpenAI API Key (for ChatGPT Food Detector)
+Website: https://platform.openai.com/api-keys
+Format: sk-xxxxxxxxxxxxx
+Cost: $0.01 per food image analysis
+Setup: 5 minutes
+
+How to get:
+1. Sign up at https://platform.openai.com
+2. Go to Account → Billing → Set Payment Method
+3. Go to API Keys → Create new secret key
+4. Copy the key
+5. Paste in AI Fitness app (ChatGPT Food Detector → Settings)
+
+---
+
+## 2. Google Cloud Vision API (Optional - Already Integrated)
+Website: https://cloud.google.com
+Format: JSON credential file
+Cost: Free tier available
+Status: Already set up in project
+
+---
+
+## 3. Firebase API Keys (Already Configured)
+Configuration: In google-services.json
+Status: Already set up in project
+
+---
+
+## 4. ML Kit Keys (Already Configured)
+Configuration: Built-in to Google ML Kit
+Cost: Free
+Status: Already set up in project
+
+---
+
+## Quick Setup Checklist
+
+- [ ] Go to platform.openai.com
+- [ ] Create account & add payment method
+- [ ] Create API key from API Keys page
+- [ ] Copy the key (starts with sk-)
+- [ ] Open AI Fitness app
+- [ ] Go to ChatGPT Food Detector
+- [ ] Tap Settings (⚙️)
+- [ ] Paste API key
+- [ ] Tap "SET API KEY"
+- [ ] Start scanning food!
+
+---
+
+## Notes
+
+✅ Free to use AI Calorie Detector - requires NO setup
+✅ ChatGPT Food Detector is optional premium feature
+✅ Your API key is secure - stored only on your device
+✅ Can revoke key anytime on OpenAI website

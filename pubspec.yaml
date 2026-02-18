@@ -15,16 +15,21 @@ dependencies:
   cupertino_icons: ^1.0.6
 
   # --- Internationalization ---
-  intl: ^0.19.0
+  intl: ^0.20.2
 
   # --- Firebase Core & Auth ---
-  firebase_core: ^2.27.0
-  firebase_auth: ^4.17.4
-  cloud_firestore: ^4.15.4
+  firebase_core: ^4.4.0
+  firebase_auth: ^6.1.4
+  cloud_firestore: ^6.1.2
+  firebase_ai: ^3.7.0 # Firebase AI with Gemini
 
   # --- Camera & Computer Vision ---
-  camera: ^0.10.5+9
-  google_mlkit_pose_detection: ^0.11.0
+  camera: ^0.11.3
+  google_mlkit_pose_detection: ^0.14.0  # MediaPipe Pose Detection
+  google_mlkit_image_labeling: ^0.14.1
+  http: ^1.1.0  # For Cloud Vision API calls
+  shared_preferences: ^2.2.2  # For storing API key locally
+  ultralytics_yolo: ^0.2.0  # YOLOv8 Pose Detection
   
   # --- Media & Files ---
   video_player: ^2.8.2
@@ -33,7 +38,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
@@ -45,3 +51,10 @@ flutter:
     - assets/motivation.mp4
     - assets/zoro.mp4
     - assets/goku.mp4
+    - assets/fitness_logo.png.jpg
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/fitness_logo.png.jpg"
+  min_sdk_android: 21

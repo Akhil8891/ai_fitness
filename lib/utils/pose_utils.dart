@@ -1,10 +1,9 @@
 import 'dart:math' as math;
-import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 class PoseUtils {
   /// Calculates the angle between three points (A, B, C).
   /// Example: Shoulder(A), Elbow(B), Wrist(C)
-  static double calculateAngle(PoseLandmark first, PoseLandmark middle, PoseLandmark last) {
+  static double calculateAngle(dynamic first, dynamic middle, dynamic last) {
     // Get coordinates
     double x1 = first.x;
     double y1 = first.y;

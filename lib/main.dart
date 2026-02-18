@@ -3,11 +3,17 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart'; // Import Auth
 import 'screens/welcome_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'services/firebase_ai_service.dart'; // Firebase AI Service
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp();
+    
+    // Initialize Firebase AI Service with Gemini
+    final firebaseAiService = FirebaseAiService();
+    await firebaseAiService.initializeGeminiAi();
+    debugPrint('Firebase AI Service with Gemini initialized successfully');
   } catch (e) {
     debugPrint("Firebase Error: $e");
   }

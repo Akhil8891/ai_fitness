@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:video_player/video_player.dart';
 import 'dashboard_screen.dart';
+import 'goal_setting_screen.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -65,10 +66,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
         if (!mounted) return;
 
-        // 3. Go to Dashboard
+        // 3. Go to Goal Setting first, then Dashboard
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (_) => const DashboardScreen()),
+          MaterialPageRoute(
+            builder: (_) => const GoalSettingScreen(
+              nextScreen: DashboardScreen(),
+              continueButtonLabel: "CONTINUE TO DASHBOARD",
+            ),
+          ),
           (route) => false,
         );
 

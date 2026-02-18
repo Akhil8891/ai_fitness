@@ -3,11 +3,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart'; 
-import 'ai_workout_screen.dart';
+import 'workout_menu_screen.dart';
 import 'video_screen.dart';
 import 'goal_setting_screen.dart';
 import 'settings_screen.dart';
-import 'food_scanner_screen.dart'; // Links to Food Scanner
+import 'gemini_food_detector_screen.dart';
+import 'diet_plan_screen.dart';
+import '../services/ai_workout_summary_service.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -162,6 +164,99 @@ class DashboardScreen extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 30),
+                
+                // --- AI WORKOUT SUMMARY ---
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.purpleAccent.withValues(alpha: 0.1),
+                        Colors.cyanAccent.withValues(alpha: 0.05),
+                      ],
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.purpleAccent.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(Icons.auto_awesome, color: Colors.purpleAccent, size: 24),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "AI Workout Summary",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  "Your performance insights",
+                                  style: TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 15),
+                      Text(
+                        AiWorkoutSummaryService.generateSummary(),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          height: 1.6,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.cyanAccent.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.lightbulb, color: Colors.cyanAccent, size: 18),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                AiWorkoutSummaryService.getImprovement(),
+                                style: const TextStyle(
+                                  color: Colors.cyanAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 30),
                 const Text(
                   "Quick Actions",
                   style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
@@ -177,25 +272,35 @@ class DashboardScreen extends StatelessWidget {
                   icon: Icons.camera_alt_outlined,
                   color: const Color(0xFF4CC9F0),
                   onTap: isAiSupported
-                      ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiWorkoutScreen()))
+                      ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WorkoutMenuScreen()))
                       : () => _showNotSupportedDialog(context),
                   isFeatured: true,
                 ),
 
                 const SizedBox(height: 15),
 
-                // Food Scanner (NEW)
+
+                // AI Food Detector (Free)
                 _ActionListTile(
-                  title: "Scan Food",
-                  subtitle: "Calories & Macros",
-                  icon: Icons.qr_code_scanner,
-                  color: const Color(0xFFC5ACF9), // Lavender
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FoodScannerScreen())),
+                  title: "AI Food Detector",
+                  subtitle: "Advanced AI Analysis • FREE",
+                  icon: Icons.smart_toy,
+                  color: const Color(0xFF4285F4), // Google Blue
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GeminiFoodDetector())),
                 ),
 
                 const SizedBox(height: 15),
 
-                // Tutorials
+                _ActionListTile(
+                  title: "Personalised Diet Plan",
+                  subtitle: "Goal + height + weight • AI meal plan",
+                  icon: Icons.restaurant_menu,
+                  color: Colors.teal,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DietPlanScreen())),
+                ),
+
+                const SizedBox(height: 15),
+
                 _ActionListTile(
                   title: "Video Tutorials",
                   subtitle: "Learn Form • Library",

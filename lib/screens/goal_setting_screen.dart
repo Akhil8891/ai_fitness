@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
+import '../services/database_service.dart';
 import 'ai_workout_screen.dart';
 
 class GoalSettingScreen extends StatefulWidget {
-  const GoalSettingScreen({super.key});
+  final Widget? nextScreen;
+  final String? continueButtonLabel;
+
+  const GoalSettingScreen({
+    super.key,
+    this.nextScreen,
+    this.continueButtonLabel,
+  });
 
   @override
   State<GoalSettingScreen> createState() => _GoalSettingScreenState();
@@ -220,8 +228,52 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                         width: double.infinity,
                         height: 55,
                         child: ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (_) => const AiWorkoutScreen()));
+                          onPressed: () async {
+                            // Get NavigatorState before async gap
+                            final navigator = Navigator.of(context);
+                            
+                            // Extract values before async operation
+                            double height = double.parse(_heightController.text);
+                            double weight = double.parse(_weightController.text);
+                            int goalType = _selectedGoal;
+                            bool hasNextScreen = widget.nextScreen != null;
+                            Widget? nextScreen = widget.nextScreen;
+                            String recommendedWorkout = _selectedGoal == 1
+                                ? "BURPEE"
+                                : "PUSH_UP";
+
+                            // Save goal data to Firebase
+                            try {
+                              final dbService = DatabaseService();
+                              await dbService.saveFitnessGoal(
+                                height: height,
+                                weight: weight,
+                                goalType: goalType,
+                              );
+                            } catch (e) {
+                              debugPrint('Error saving fitness goal: $e');
+                            }
+
+                            // After async operation, check mounted and use stored navigator
+                            if (!mounted) return;
+
+                            if (hasNextScreen) {
+                              navigator.pushReplacement(
+                                MaterialPageRoute(builder: (_) => nextScreen!),
+                              );
+                              return;
+                            }
+
+                            navigator.pushReplacement(
+                              MaterialPageRoute(
+                                builder: (_) => AiWorkoutScreen(
+                                  workoutType: recommendedWorkout,
+                                  goalHeight: height,
+                                  goalWeight: weight,
+                                  goalType: goalType,
+                                ),
+                              ),
+                            );
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.black,
@@ -229,7 +281,10 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                           ),
                           icon: const Icon(Icons.play_circle_fill, color: Colors.white),
-                          label: const Text("START AI CAM", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          label: Text(
+                            widget.continueButtonLabel ?? "START AI CAM",
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
                         ),
                       )
                     ],
